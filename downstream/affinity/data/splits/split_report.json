@@ -1,0 +1,12 @@
+{
+  "casf_core_size": 285,
+  "train_original": 4784,
+  "train_no_casf": 4547,
+  "train_casf_removed": 237,
+  "valid_original": 532,
+  "valid_no_casf": 503,
+  "valid_casf_removed": 29,
+  "pdbbind_test_ids": 5097,
+  "train_test_overlap": 4586,
+  "note": "pdbbind2020 test split overlaps heavily with train; affinity external test uses CASF-2016 core only."
+}

@@ -1,0 +1,10 @@
+[tool.isort]
+profile = "black"
+
+[project]
+name = "na-egnn"
+version = "1.0.0"
+description = "NA-EGNN: neighborhood-adaptive equivariant GNN for ligand-binding site prediction"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }

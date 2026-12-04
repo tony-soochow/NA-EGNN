@@ -1,0 +1,5 @@
+# Local metrics only (no Weights & Biases). CSV files under Hydra output dir.
+csv:
+  _target_: lightning.pytorch.loggers.csv_logs.CSVLogger
+  save_dir: ${paths.output_dir}
+  name: metrics

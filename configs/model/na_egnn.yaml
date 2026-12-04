@@ -1,0 +1,102 @@
+# NA-EGNN: neighborhood-adaptive equivariant GNN with virtual nodes
+#
+# Three message-passing stages (R→R, R→V, V→R); default uses NaAtt at each stage.
+_target_: src.wrappers.bindingsites.BindingSitesWrapper
+_recursive_: false
+compile: false
+scaling_factor: 5.0
+threshold: 4
+monitor: val/dcc_ranked
+interval: epoch
+frequency: ${trainer.check_val_every_n_epoch}
+cluster: null
+pred_cycles: 5
+save_vn_initial_pos: false
+refine_cycles: 0
+refine_radius: 0.0
+
+use_esm_embeddings: true
+use_res_depths: true
+
+loss:
+  _target_: src.wrappers.bindingsites.BindingSitesLoss
+  global_node_pos_loss:
+    _target_: src.modules.losses.HuberLoss
+  confidence_loss:
+    _target_: src.modules.losses.ConfidenceLoss
+  segmentation_loss:
+    _target_: src.modules.losses.DiceLoss
+  confidence_loss_weight: 1.0
+  segmentation_loss_weight: 1.0
+  confidence_target_mode: default
+  confidence_hit_threshold: 4.0
+  confidence_soft_temperature: 1.0
+  diversity_weight: 0.0
+  diversity_tau: 6.0
+
+backbone:
+  _target_: src.models.na_egnn.NAEGNN
+  input_features: 1302
+  node_features: 100
+  edge_features: 1
+  hidden_features: 100
+  out_features: 100
+  num_layers: 5
+  dropout: 0.1
+  residual: true
+
+  act:
+    _target_: torch.nn.SiLU
+    _partial_: true
+
+  node_aggr:
+    _target_: torch_geometric.nn.MeanAggregation
+    _partial_: true
+
+  cord_aggr:
+    _target_: torch_geometric.nn.MeanAggregation
+    _partial_: true
+
+  norm_coords: true
+  norm_coors_scale_init: 0.01
+  norm_feats: true
+  initialization_gain: 1.0
+  weight_share: false
+
+  use_rbf: false
+  n_rbf: 32
+  cutoff: 5.0
+  use_node_init: false
+  use_edge_emb: false
+  edge_dim: 64
+  use_aa_attention: false
+
+  # Atom→atom: none | edge (RBF) | naatt (NaAtt, default full model)
+  atom_atom_attention_type: naatt
+  num_attn_heads: 4
+  attn_dropout: 0.0
+  num_aa_naatt_heads: 4
+  aa_naatt_feat_temperature_init: 1.0
+  aa_naatt_spatial_temperature_init: 1.0
+  aa_naatt_dropout: 0.2
+
+  # Residue → virtual node (pocket sensing)
+  atom_vn_attention_type: naatt
+  num_naatt_heads: 4
+  naatt_feat_temperature_init: 1.0
+  naatt_spatial_temperature_init: 10.0
+  naatt_dropout: 0.2
+
+  # Virtual node → residue (site refinement)
+  reverse_attention_type: naatt
+  num_reverse_naatt_heads: 4
+  reverse_naatt_feat_temperature_init: 10.0
+  reverse_naatt_spatial_temperature_init: 1.0
+  reverse_naatt_dropout: 0.2
+
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: true
+  lr: 0.0001
+
+ema: null

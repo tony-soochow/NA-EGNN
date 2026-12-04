@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+_target_: src.datasets.binding_dataset.BindingEpDataModule
+batch_size: 8
+# null = all three tests. For low-RAM eval use e.g. [pdbbind2020] alone in a fresh process.
+test_sets: null

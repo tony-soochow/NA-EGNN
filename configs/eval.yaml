@@ -1,0 +1,65 @@
+# @package _global_
+
+defaults:
+  - _self_
+  # Order matches train.yaml so experiment/default can override /data, /model, /paths.
+  - data: null
+  - model: null
+  - callbacks: default
+  - logger: csv
+  - trainer: gpu
+  - paths: default
+  - extras: default
+  - hydra: default
+  - experiment: na_egnn
+  - optional local: default
+
+task_name: eval
+
+tags: ["eval"]
+
+# --- Local eval (no W&B): keep null and pass ckpt_path=/abs/path/to.ckpt on the command line.
+# --- W&B eval: set wandb_run_id=... and WANDB_ENTITY / WANDB_PROJECT in the environment.
+wandb_run_id: null
+wandb_project: null
+wandb_entity: null
+
+logger:
+  csv:
+    name: eval
+
+ckpt_last: false
+
+# Set on CLI when not using W&B, e.g. ckpt_path=/path/to/outputs/.../checkpoints/epoch_050.ckpt
+ckpt_path: null
+
+# Paper-aligned eval (Appendix A.4.2–A.4.3): threshold export + MeanShift, no top-8 cap.
+eval:
+  paper_aligned: false
+  # null = sklearn auto bandwidth (paper default); set e.g. 4.0 to speed up clustering.
+  cluster_bandwidth: null
+  # Parallel protein-level metric aggregation when paper_aligned=true (-1 = all CPUs).
+  n_jobs: -1
+
+seed: 42
+
+# When true, merge backbone hparams from the checkpoint and error on architecture mismatch.
+merge_ckpt_hparams: true
+
+# torch.compile wraps backbone as backbone._orig_mod.* while checkpoints are saved as
+# backbone.layers.* (inner module). Disabling compile here fixes strict load_state_dict.
+# Eval does not need compile for correctness.
+model:
+  compile: false
+  pred_cycles: 5
+  save_vn_initial_pos: true
+  cluster: null
+
+data:
+  # pdbbind2020 InMemory test set is huge; small batch + no workers lowers peak RAM.
+  batch_size: 2
+  num_workers: 0
+  persistent_workers: false
+  prefetch_factor: null
+  test_sets: null
+  # force_reload: true
