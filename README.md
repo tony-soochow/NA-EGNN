@@ -13,14 +13,6 @@ Accompanying code for **NA-EGNN** (manuscript under review): a lightweight **nei
 | Binding-site training & evaluation | `src/`, `configs/` | sc-PDB training; test on COACH420, HOLO4K, PDBbind2020 |
 | Downstream tasks | `downstream/` | Docking, affinity, virtual screening, blind docking |
 
-This repository ships **NA-EGNN** training and evaluation code only. Other methods compared in the manuscript are cited from their original publications.
-
-## Reproducibility notes
-
-- Entry scripts resolve the repository root from their own path (no machine-specific absolute paths).
-- External tools: `SMINA_BIN`, `OBABEL_BIN`, etc. — see [`downstream/README.md`](downstream/README.md).
-- Older checkpoints may use legacy parameter names; loading is handled in `src/utils/checkpoint_compat.py`.
-
 ## Installation
 
 ```bash
@@ -32,16 +24,16 @@ export PROJECT_ROOT="$(pwd)"
 
 ## Data (binding-site task)
 
-1. Download datasets from [Zenodo](https://zenodo.org/records/17365855) into `data/data/`.
+Raw data and splits follow the **[VN-EGNN Zenodo release](https://zenodo.org/records/17365855)** (same as [ml-jku/vnegnn](https://github.com/ml-jku/vnegnn)); this repo reuses that layout and preprocessing—download and run as below, no extra renaming.
+
+1. Place Zenodo content under `data/data/`.
 2. Preprocess embeddings and labels:
 
 ```bash
 ./process_data.sh
 ```
 
-Processed PyG caches are written under **`data/vnegnn/`** — this is the **folder name on the Zenodo archive**, not third-party model code. You may symlink or rename locally; set Hydra `data.root` if needed.
-
-Test split lists ship with Zenodo (e.g. `data/data/coach420/splits/test_ids_coach420`).
+3. Train (PyG graphs cache under **`data/vnegnn/`** by default). Details: [`data/README.md`](data/README.md).
 
 ## Main experiments (binding-site identification)
 
